@@ -984,7 +984,7 @@
                 <h3 style="margin:0">🏭 Controle de Estoque por Ponto (Entrada, Lote e Validade)</h3>
                 <button class="small wa" style="margin:0" onclick="carregarEstoqueNuvem(true)">🔄 Sincronizar Estoque</button>
               </div>
-              <p style="font-size:13px;color:#6B7280">Registre a chegada de rações por lote e validade. Até 5kg sugere Água Verde (Matt); 7kg+ sugere Fortaleza (Cleiton); 6kg escolha manual.</p>
+              <p style="font-size:13px;color:#6B7280">Registre a chegada de rações por lote e validade. Até 5kg sugere Água Verde (Mateus); 7kg+ sugere Fortaleza (Cleiton); 6kg escolha manual.</p>
 
               <div class="grid">
                 <div>
@@ -1016,8 +1016,8 @@
               <span class="label">Ponto de Estoque *</span>
               <select id="estPonto">
                 <option value="">-- Selecione o ponto de estoque --</option>
-                <option value="Água Verde - Casa do Matt">📍 Água Verde - Casa do Matt</option>
-                <option value="Fortaleza - Casa do Cleiton">📍 Fortaleza - Casa do Cleiton</option>
+                <option value="Água Verde (Mateus)">📍 Água Verde (Mateus)</option>
+                <option value="Fortaleza (Cleiton)">📍 Fortaleza (Cleiton)</option>
               </select>
               <p id="estRegraPesoAviso" style="font-size:12px;color:#EA580C;font-weight:700;margin:2px 0 8px"></p>
 
@@ -1026,14 +1026,14 @@
               <div class="grid" style="margin-top:16px">
                 <div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:12px">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-                    <b>📍 Água Verde (Casa do Matt)</b>
+                    <b>📍 Água Verde (Mateus)</b>
                     <span class="badge badge-blue" id="totalAguaVerde">0 un.</span>
                   </div>
                   <div id="listaEstoqueAguaVerde"><small style="color:#6B7280">Sem itens cadastrados.</small></div>
                 </div>
                 <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:12px">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-                    <b>📍 Fortaleza (Casa do Cleiton)</b>
+                    <b>📍 Fortaleza (Cleiton)</b>
                     <span class="badge badge-green" id="totalFortaleza">0 un.</span>
                   </div>
                   <div id="listaEstoqueFortaleza"><small style="color:#6B7280">Sem itens cadastrados.</small></div>
@@ -1120,6 +1120,7 @@
               </div>
 
               <div id="relTabelaDiaria" style="margin-top:14px;overflow-x:auto"></div>
+              <div id="relPedidosFretesLista" style="margin-top:14px"></div>
             </div>
 
             <div class="card">
@@ -2790,8 +2791,8 @@ ${cobrar}
     function exportCSV() { let rows = [['Data', 'Cliente', 'WhatsApp', 'CPF', 'Cidade', 'Pet', 'Itens', 'Frete', 'ValorTotal', 'Pagamento', 'StatusPagamento', 'StatusEntrega', 'Vence']]; vendas.forEach(v => rows.push([v.data, v.c, v.whats, v.cpf, v.cid, v.pet, itensTexto(v), v.frete || 0, v.valor, v.pagamento, v.statusPag || 'Pago', v.status, v.vence])); let csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x || '').replace(/"/g, '""')}"`).join(';')).join('\n'); let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'vendas_mcpet_contador.csv'; a.click(); }
 
     // ===== CONTROLE DE ESTOQUE POR PONTO, VALIDADE, PESAGEM E ETIQUETA =====
-    const PONTO_AGUA_VERDE = 'Água Verde - Casa do Matt';
-    const PONTO_FORTALEZA = 'Fortaleza - Casa do Cleiton';
+    const PONTO_AGUA_VERDE = 'Água Verde (Mateus)';
+    const PONTO_FORTALEZA = 'Fortaleza (Cleiton)';
     let estoqueLotes = [];
     let movimentacoesLista = [];
     let pontoManualPedido = {};
@@ -2818,7 +2819,7 @@ ${cobrar}
     }
 
     function responsavelDoPonto(ponto) {
-      return String(ponto || '').includes('Fortaleza') ? 'Cleiton' : 'Matt';
+      return String(ponto || '').includes('Fortaleza') ? 'Cleiton' : 'Mateus';
     }
 
     function normalizarNomeProd(str) {
@@ -2846,7 +2847,7 @@ ${cobrar}
     function sugerirPontoPorPeso(texto) {
       const peso = extrairPesoKg(texto);
       if (peso === null) return { ponto: '', motivo: 'Peso não detectado • Escolha manual' };
-      if (peso <= 5) return { ponto: PONTO_AGUA_VERDE, motivo: `⚖️ ${String(peso).replace('.', ',')}kg (≤5kg) → Sugestão: Água Verde (Matt)` };
+      if (peso <= 5) return { ponto: PONTO_AGUA_VERDE, motivo: `⚖️ ${String(peso).replace('.', ',')}kg (≤5kg) → Sugestão: Água Verde (Mateus)` };
       if (peso >= 7) return { ponto: PONTO_FORTALEZA, motivo: `⚖️ ${String(peso).replace('.', ',')}kg (≥7kg) → Sugestão: Fortaleza (Cleiton)` };
       return { ponto: '', motivo: `⚖️ ${String(peso).replace('.', ',')}kg (6kg) → Escolha manual` };
     }
@@ -2940,6 +2941,10 @@ ${cobrar}
         return `<div class="item" style="padding:8px 0">
           <b>${escHTML(l.produto)}</b> • <span class="badge badge-blue">${l.quantidade} un.</span> ${badgeVal}<br>
           <small style="color:#6B7280">Lote: ${escHTML(l.lote)} • Entrada: ${formatDataBR(l.data_entrada)} • Validade: ${formatDataBR(l.data_validade)}</small>
+          <div style="margin-top:6px">
+            <button class="small sec" style="margin:0 4px 0 0" onclick="editarLoteEstoque('${escHTML(String(l.id))}')">✏️ Editar</button>
+            <button class="small danger" style="margin:0" onclick="excluirLoteEstoque('${escHTML(String(l.id))}')">Excluir</button>
+          </div>
         </div>`;
       }).join('');
     }
@@ -2949,8 +2954,8 @@ ${cobrar}
         .filter(l => Number(l.quantidade) > 0)
         .sort((a, b) => diffDiasISO(a.data_validade) - diffDiasISO(b.data_validade));
 
-      const aguaVerde = ativos.filter(l => l.ponto_estoque === PONTO_AGUA_VERDE);
-      const fortaleza = ativos.filter(l => l.ponto_estoque === PONTO_FORTALEZA);
+      const aguaVerde = ativos.filter(l => !String(l.ponto_estoque || '').includes('Fortaleza'));
+      const fortaleza = ativos.filter(l => String(l.ponto_estoque || '').includes('Fortaleza'));
 
       const totAV = aguaVerde.reduce((s, l) => s + Number(l.quantidade), 0);
       const totFO = fortaleza.reduce((s, l) => s + Number(l.quantidade), 0);
@@ -2973,9 +2978,170 @@ ${cobrar}
             ? '<span class="badge badge-green">📥 Entrada</span>'
             : '<span class="badge badge-red">📤 Saída</span>';
           const ped = m.pedido_id ? ` • Pedido #${escHTML(m.pedido_id)}` : '';
-          return `<div class="item" style="padding:6px 0;font-size:13px">${badge} <b>${m.quantidade}x ${escHTML(m.produto)}</b> • ${escHTML(m.ponto_estoque)}${ped}<br><small style="color:#6B7280">${dt}</small></div>`;
+          const pontoExib = String(m.ponto_estoque || '').includes('Fortaleza') ? PONTO_FORTALEZA : PONTO_AGUA_VERDE;
+          return `<div class="item" style="padding:6px 0;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div>${badge} <b>${m.quantidade}x ${escHTML(m.produto)}</b> • ${escHTML(pontoExib)}${ped}<br><small style="color:#6B7280">${dt}</small></div>
+            <div>
+              <button class="small sec" style="margin:0 4px 0 0" onclick="editarMovimentacao('${escHTML(String(m.id))}')">✏️ Editar</button>
+              <button class="small danger" style="margin:0" onclick="excluirMovimentacao('${escHTML(String(m.id))}')">Excluir</button>
+            </div>
+          </div>`;
         }).join('') : '<small style="color:#6B7280">Nenhuma movimentação registrada.</small>';
       }
+    }
+
+    function editarLoteEstoque(id) {
+      const l = estoqueLotes.find(x => String(x.id) === String(id));
+      if (!l) return;
+      const pontoAtual = String(l.ponto_estoque || '').includes('Fortaleza') ? PONTO_FORTALEZA : PONTO_AGUA_VERDE;
+      document.getElementById('modalTitle').innerText = '✏️ Editar Lote de Estoque';
+      document.getElementById('modalBody').innerHTML = `
+        <span class="label">Produto *</span>
+        <input id="edEstProduto" value="${escHTML(l.produto || '')}">
+        <div class="grid">
+          <div><span class="label">Lote *</span><input id="edEstLote" value="${escHTML(l.lote || '')}"></div>
+          <div><span class="label">Quantidade *</span><input id="edEstQtd" type="number" min="0" value="${Number(l.quantidade || 0)}"></div>
+        </div>
+        <div class="grid">
+          <div><span class="label">Data de Entrada</span><input id="edEstEntrada" type="date" value="${escHTML(String(l.data_entrada || '').slice(0, 10))}"></div>
+          <div><span class="label">Data de Validade *</span><input id="edEstValidade" type="date" value="${escHTML(String(l.data_validade || '').slice(0, 10))}"></div>
+        </div>
+        <span class="label">Ponto de Estoque *</span>
+        <select id="edEstPonto">
+          <option value="${PONTO_AGUA_VERDE}" ${pontoAtual === PONTO_AGUA_VERDE ? 'selected' : ''}>📍 ${PONTO_AGUA_VERDE}</option>
+          <option value="${PONTO_FORTALEZA}" ${pontoAtual === PONTO_FORTALEZA ? 'selected' : ''}>📍 ${PONTO_FORTALEZA}</option>
+        </select>
+        <button onclick="salvarEdicaoLoteEstoque('${escHTML(String(l.id))}')">Salvar Alterações do Lote</button>
+      `;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    async function salvarEdicaoLoteEstoque(id) {
+      const l = estoqueLotes.find(x => String(x.id) === String(id));
+      const produto = document.getElementById('edEstProduto').value.trim();
+      const lote = document.getElementById('edEstLote').value.trim();
+      const quantidade = Number(document.getElementById('edEstQtd').value);
+      const data_entrada = document.getElementById('edEstEntrada').value || hojeISO();
+      const data_validade = document.getElementById('edEstValidade').value;
+      const ponto_estoque = document.getElementById('edEstPonto').value;
+
+      if (!produto || !lote || isNaN(quantidade) || quantidade < 0 || !data_validade || !ponto_estoque) {
+        alert('Preencha todos os campos obrigatórios do lote.');
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from('estoque')
+        .update({
+          produto,
+          lote,
+          quantidade,
+          data_entrada,
+          data_validade,
+          ponto_estoque,
+          responsavel: responsavelDoPonto(ponto_estoque),
+          status: quantidade <= 0 ? 'esgotado' : 'ativo'
+        })
+        .eq('id', l ? l.id : id)
+        .select();
+
+      if (error) { alert('Erro ao atualizar lote: ' + error.message); return; }
+      if (!data || !data.length) { alert('O Supabase não aplicou a edição. Verifique a política RLS (UPDATE) da tabela estoque.'); return; }
+
+      await carregarEstoqueNuvem(false);
+      closeModal();
+      mostrarToast('Lote de estoque atualizado!', 'ok');
+    }
+
+    async function excluirLoteEstoque(id) {
+      const l = estoqueLotes.find(x => String(x.id) === String(id));
+      if (!confirm(`Excluir o lote "${l ? l.produto + ' (' + l.lote + ')' : id}" permanentemente?`)) return;
+
+      const { data, error } = await supabaseClient
+        .from('estoque')
+        .delete()
+        .eq('id', l ? l.id : id)
+        .select();
+
+      if (error) { alert('Erro ao excluir lote: ' + error.message); return; }
+      if (!data || !data.length) { alert('O Supabase bloqueou a exclusão. Verifique a política RLS (DELETE) da tabela estoque.'); return; }
+
+      await carregarEstoqueNuvem(false);
+      mostrarToast('Lote excluído da nuvem!', 'ok');
+    }
+
+    function editarMovimentacao(id) {
+      const m = movimentacoesLista.find(x => String(x.id) === String(id));
+      if (!m) return;
+      const pontoAtual = String(m.ponto_estoque || '').includes('Fortaleza') ? PONTO_FORTALEZA : PONTO_AGUA_VERDE;
+      document.getElementById('modalTitle').innerText = '✏️ Editar Movimentação';
+      document.getElementById('modalBody').innerHTML = `
+        <span class="label">Produto *</span>
+        <input id="edMovProduto" value="${escHTML(m.produto || '')}">
+        <div class="grid">
+          <div>
+            <span class="label">Tipo *</span>
+            <select id="edMovTipo">
+              <option value="entrada" ${m.tipo === 'entrada' ? 'selected' : ''}>📥 Entrada</option>
+              <option value="saida" ${m.tipo === 'saida' ? 'selected' : ''}>📤 Saída</option>
+            </select>
+          </div>
+          <div><span class="label">Quantidade *</span><input id="edMovQtd" type="number" min="1" value="${Number(m.quantidade || 1)}"></div>
+        </div>
+        <span class="label">Ponto de Estoque *</span>
+        <select id="edMovPonto">
+          <option value="${PONTO_AGUA_VERDE}" ${pontoAtual === PONTO_AGUA_VERDE ? 'selected' : ''}>📍 ${PONTO_AGUA_VERDE}</option>
+          <option value="${PONTO_FORTALEZA}" ${pontoAtual === PONTO_FORTALEZA ? 'selected' : ''}>📍 ${PONTO_FORTALEZA}</option>
+        </select>
+        <span class="label">Nº do Pedido (opcional)</span>
+        <input id="edMovPedido" value="${escHTML(m.pedido_id || '')}" placeholder="Deixe vazio se for entrada">
+        <button onclick="salvarEdicaoMovimentacao('${escHTML(String(m.id))}')">Salvar Movimentação</button>
+      `;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    async function salvarEdicaoMovimentacao(id) {
+      const m = movimentacoesLista.find(x => String(x.id) === String(id));
+      const produto = document.getElementById('edMovProduto').value.trim();
+      const tipo = document.getElementById('edMovTipo').value;
+      const quantidade = Number(document.getElementById('edMovQtd').value || 0);
+      const ponto_estoque = document.getElementById('edMovPonto').value;
+      const pedido_id = document.getElementById('edMovPedido').value.trim() || null;
+
+      if (!produto || quantidade <= 0 || !ponto_estoque) {
+        alert('Preencha Produto, Quantidade válida e Ponto de Estoque.');
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from('movimentacoes')
+        .update({ produto, tipo, quantidade, ponto_estoque, pedido_id })
+        .eq('id', m ? m.id : id)
+        .select();
+
+      if (error) { alert('Erro ao atualizar movimentação: ' + error.message); return; }
+      if (!data || !data.length) { alert('O Supabase não aplicou a edição. Verifique a política RLS (UPDATE) da tabela movimentacoes.'); return; }
+
+      await carregarEstoqueNuvem(false);
+      closeModal();
+      mostrarToast('Movimentação atualizada!', 'ok');
+    }
+
+    async function excluirMovimentacao(id) {
+      const m = movimentacoesLista.find(x => String(x.id) === String(id));
+      if (!confirm('Excluir esta movimentação do histórico permanentemente?')) return;
+
+      const { data, error } = await supabaseClient
+        .from('movimentacoes')
+        .delete()
+        .eq('id', m ? m.id : id)
+        .select();
+
+      if (error) { alert('Erro ao excluir movimentação: ' + error.message); return; }
+      if (!data || !data.length) { alert('O Supabase bloqueou a exclusão. Verifique a política RLS (DELETE) da tabela movimentacoes.'); return; }
+
+      await carregarEstoqueNuvem(false);
+      mostrarToast('Movimentação excluída!', 'ok');
     }
 
     async function registrarEntradaEstoque() {
@@ -3041,7 +3207,8 @@ ${cobrar}
       const chave = v.numero_pedido || String(v.db_id || i);
       const textoItens = itensTexto(v);
       const sug = sugerirPontoPorPeso(textoItens);
-      const pontoPadrao = v.ponto_origem || sug.ponto;
+      const pontoOrigemNorm = v.ponto_origem ? (String(v.ponto_origem).includes('Fortaleza') ? PONTO_FORTALEZA : PONTO_AGUA_VERDE) : '';
+      const pontoPadrao = pontoOrigemNorm || sug.ponto;
       const pontoAtual = (chave in pontoManualPedido) ? pontoManualPedido[chave] : pontoPadrao;
       const infoOrigem = v.ponto_origem
         ? `🌐 Frete calculado no site saindo de ${nomeCurtoPonto(v.ponto_origem)}${v.distancia_km ? ` (${String(v.distancia_km).replace('.', ',')} km)` : ''}`
@@ -3063,7 +3230,7 @@ ${cobrar}
     function listarLotesCompativeis(nomeProduto, ponto) {
       const alvo = normalizarNomeProd(nomeProduto);
       const candidatos = estoqueLotes
-        .filter(l => l.ponto_estoque === ponto && Number(l.quantidade) >= 1)
+        .filter(l => (String(ponto || '').includes('Fortaleza') ? String(l.ponto_estoque || '').includes('Fortaleza') : !String(l.ponto_estoque || '').includes('Fortaleza')) && Number(l.quantidade) >= 1)
         .sort((a, b) => diffDiasISO(a.data_validade) - diffDiasISO(b.data_validade));
 
       const exatos = candidatos.filter(l => normalizarNomeProd(l.produto) === alvo);
@@ -3284,6 +3451,7 @@ ${cobrar}
       elG.textContent = formatMoedaBR(dados.totalGeral);
       elP.textContent = formatMoedaBR(dados.totalProdutos);
       elF.textContent = formatMoedaBR(dados.totalFretes);
+      renderPedidosFretesDetalhado(dados);
 
       if (!dados.diasOrdenados.length) {
         elTab.innerHTML = '<small style="color:#6B7280">Nenhum pedido encontrado neste período.</small>';
@@ -3314,6 +3482,31 @@ ${cobrar}
           </tbody>
         </table>
       `;
+    }
+
+    function renderPedidosFretesDetalhado(dados) {
+      const box = document.getElementById('relPedidosFretesLista');
+      if (!box) return;
+      if (!dados.filtradas.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = `<h4 style="margin:0 0 8px;font-size:14px">📦 Pedidos do Período (${dados.filtradas.length})</h4>` +
+        dados.filtradas.map(v => {
+          const idx = vendas.indexOf(v);
+          const valProd = Math.max(0, Number(v.valor || 0) - Number(v.frete || 0));
+          const numLbl = v.numero_pedido ? `#${escHTML(v.numero_pedido)} • ` : '';
+          return `<div class="prod-row">
+            <div style="flex:1;min-width:220px">
+              <b>${numLbl}${escHTML(v.c)}</b> ${pagBadge(v.statusPag || 'Pago')}<br>
+              <small style="color:#6B7280">${escHTML(v.data)} • Produtos: ${formatMoedaBR(valProd)} • <b style="color:#1E40AF">Frete: ${formatMoedaBR(v.frete)}</b> • Total: <b>${formatMoedaBR(v.valor)}</b></small>
+            </div>
+            <div>
+              <button class="small out" style="margin:0 4px 0 0" onclick="openEditPedido(${idx})">✏️ Editar</button>
+              ${role === 'admin' ? `<button class="small danger" style="margin:0" onclick="del(${idx})">Excluir</button>` : ''}
+            </div>
+          </div>`;
+        }).join('');
     }
 
     function imprimirPDFComNome(nomeArquivo) {
@@ -3406,7 +3599,10 @@ ${cobrar}
             <b>${escHTML(p.nome)}</b> ${badge}<br>
             <small style="color:#6B7280">${escHTML(labelCatProd(p.categoria))}${p.marca ? ' • ' + escHTML(p.marca) : ''} • Venda: ${formatMoedaBR(p.preco)}${p.custo > 0 ? ' • Custo: ' + formatMoedaBR(p.custo) : ''}</small>
           </div>
-          <button class="small sec" style="margin:0" onclick="showTab('produtos');editProduto('${escHTML(String(p.id))}')">Repor</button>
+          <div>
+            <button class="small sec" style="margin:0 4px 0 0" onclick="editProduto('${escHTML(String(p.id))}')">✏️ Editar / Repor</button>
+            <button class="small danger" style="margin:0" onclick="delProduto('${escHTML(String(p.id))}')">Excluir</button>
+          </div>
         </div>`;
       }).join('');
     }
@@ -3467,6 +3663,16 @@ ${cobrar}
       }
       renderRelatorioReposicao();
     }
+
+    const _renderComRelatoriosOrig = render;
+    render = function () {
+      _renderComRelatoriosOrig();
+      const pageRel = document.getElementById('page-relatorios');
+      if (pageRel && !pageRel.classList.contains('hidden')) {
+        renderRelatorioFretes();
+        renderRelatorioReposicao();
+      }
+    };
 
     restaurarSessaoSalva();
   </script>
