@@ -3,7 +3,7 @@ chcp 65001 >nul
 title Publicar MC Pet Delivery
 
 echo ==========================================
-echo    ATUALIZANDO SITE - MC PET DELIVERY
+echo    ATUALIZANDO GESTAO - MC PET DELIVERY
 echo ==========================================
 echo.
 
@@ -21,7 +21,7 @@ if %errorlevel%==0 (
     exit /b
 )
 
-git commit -m "Atualizacao site %date% %time%"
+git commit -m "Atualizacao gestao %date% %time%"
 if errorlevel 1 (
     echo.
     echo [ERRO] Falha ao criar o commit. Veja a mensagem acima.
@@ -41,6 +41,6 @@ if errorlevel 1 (
 echo.
 echo ==========================================
 echo   SUCESSO! ENVIADO PARA GITHUB/CLOUDFLARE
-echo   Aguarde ~30 segundos para o site atualizar.
+echo   Aguarde ~30 segundos para o gestao atualizar.
 echo ==========================================
 pause
